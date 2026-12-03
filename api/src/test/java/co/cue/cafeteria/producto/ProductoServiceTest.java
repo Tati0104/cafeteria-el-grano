@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import co.cue.cafeteria.comun.NoEncontradoException;
 import co.cue.cafeteria.comun.ReglaNegocioException;
@@ -93,6 +94,14 @@ class ProductoServiceTest {
 
         assertThatThrownBy(() -> servicio.reponer(99L, 20))
                 .isInstanceOf(NoEncontradoException.class);
+    }
+
+    @Test
+    void unRangoConElMinimoMayorQueElMaximoNoConsultaLaBase() {
+        assertThatThrownBy(() -> servicio.porRangoDePrecio(5000, 3000))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("El precio mínimo no puede ser mayor que el máximo");
+        verifyNoInteractions(productos);
     }
 
     @Test
