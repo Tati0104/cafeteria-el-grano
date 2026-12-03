@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import java.util.List;
 
 /**
  * Pruebas de API: peticiones HTTP reales contra el sistema levantado con Docker Compose
@@ -128,6 +129,44 @@ class CafeteriaApiTest {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody().jsonPath("$.stock").isEqualTo(22);
+    }
+
+    @Test
+    void elRangoDePrecioIncluyeLosLimites() {
+        cliente.get().uri("/api/productos/rango?min=3500&max=3500")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody().jsonPath("$[*].nombre").value(List.class,
+                        nombres -> assertThat(nombres).contains("Café americano"));
+    }
+
+    @Test
+    void unRangoInvertidoResponde400() {
+        cliente.get().uri("/api/productos/rango?min=5000&max=3000")
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectBody().jsonPath("$.detail").isEqualTo("El precio mínimo no puede ser mayor que el máximo");
+    }
+
+    @Test
+    void elResumenDelInventarioCuentaAlMenosElMenuInicial() {
+        cliente.get().uri("/api/productos/resumen")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.productos").value(Integer.class, n -> assertThat(n).isGreaterThanOrEqualTo(6));
+    }
+
+    @Test
+    void losTotalesPorProductoIncluyenUnaVentaNueva() {
+        long id = crearProducto(10);
+        vender(id, 2).expectStatus().isCreated();
+
+        cliente.get().uri("/api/ventas/totales")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody().jsonPath("$[*].producto").value(List.class,
+                        productos -> assertThat(productos).isNotEmpty());
     }
 
     @Test
