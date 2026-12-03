@@ -40,6 +40,11 @@ public class ProductoController {
         return servicio.porRangoDePrecio(min, max).stream().map(ProductoRespuesta::de).toList();
     }
 
+    @GetMapping("/resumen")
+    public ResumenInventario resumen() {
+        return servicio.resumen();
+    }
+
     @GetMapping("/stock-bajo")
     public List<ProductoRespuesta> stockBajo() {
         return servicio.stockBajo().stream().map(ProductoRespuesta::de).toList();
