@@ -107,6 +107,15 @@ class ProductoControllerTest {
     }
 
     @Test
+    void rangoSinMaximoResponde400() throws Exception {
+        mvc.perform(get("/api/productos/rango").param("min", "3000"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Required parameter 'max' is not present."));
+
+        verifyNoInteractions(servicio);
+    }
+
+    @Test
     void unaCategoriaQueNoExisteResponde400() throws Exception {
         mvc.perform(get("/api/productos").param("categoria", "LICORES"))
                 .andExpect(status().isBadRequest());
