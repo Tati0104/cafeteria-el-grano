@@ -116,6 +116,18 @@ class ProductoControllerTest {
     }
 
     @Test
+    void resumenResponde200ConElJsonDelInventario() throws Exception {
+        when(servicio.resumen()).thenReturn(new ResumenInventario(6, 159, 685500, 0));
+
+        mvc.perform(get("/api/productos/resumen"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.productos").value(6))
+                .andExpect(jsonPath("$.unidades").value(159))
+                .andExpect(jsonPath("$.valorInventario").value(685500))
+                .andExpect(jsonPath("$.agotados").value(0));
+    }
+
+    @Test
     void unaCategoriaQueNoExisteResponde400() throws Exception {
         mvc.perform(get("/api/productos").param("categoria", "LICORES"))
                 .andExpect(status().isBadRequest());
